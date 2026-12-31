@@ -1,42 +1,37 @@
-name: Publish
+name: Publish to npm
 
-# Publishes to npm with provenance when a v* tag is pushed.
-# Requires an NPM_TOKEN secret (automation token) in the repo settings.
+# Runs when a version tag is pushed. npm trusts exactly this workflow file and
+# environment (trusted publishing), so no npm token is stored in this repository.
 on:
   push:
-    tags:
-      - "v*"
+    tags: ['v*']
 
-permissions:
-  contents: read
-  id-token: write # required for npm provenance (OIDC)
+permissions: {}
 
 jobs:
   publish:
     runs-on: ubuntu-latest
+    # Limited to version tags in the repository settings.
+    environment: npm-release
+    permissions:
+      contents: read
+      id-token: write   # trusted publishing and provenance
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version: 20
-          registry-url: https://registry.npmjs.org
-          cache: npm
+          persist-credentials: false
 
-      - name: Install
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+
+      - name: Check that the tag matches package.json
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+
+      - name: Install dependencies
         run: npm ci
 
-      # prepublishOnly runs clean + build + test + typecheck + attw as a gate,
-      # but we run the gate explicitly too so a failure is obvious in the log.
-      - name: Verify (build, test, typecheck, attw)
-        run: |
-          npm run build
-          npm test
-          npm run typecheck
-          npx --yes @arethetypeswrong/cli@latest --pack .
-
-      - name: Publish to npm (with provenance)
+      - name: Publish to npm with provenance
         run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
