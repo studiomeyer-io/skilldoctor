@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-31
 
 ### Changed
 
@@ -35,6 +35,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   All three findings came from the first CodeQL run on this repository
   (`js/regex-injection`, twice `js/polynomial-redos`). Six regression tests in
   `test/redos-guards.test.ts`, each verified by mutation.
+
+## [0.1.1] - 2026-06-21
+
+### Fixed
 
 - **`--fix` no longer rewrites the body's line endings.** When a file had a CRLF
   frontmatter but an LF-only body (or a lone `CR`), the rebuild re-joined the
